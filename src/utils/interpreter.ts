@@ -188,6 +188,9 @@ export async function sendToLLM(promptContext: string, content: string, promptVa
 					{ role: 'user', content: `${promptContext}` },
 					{ role: 'user', content: `${JSON.stringify(promptContent)}` }
 				],
+				// 部分供应商（如 StepFun）要求 max_tokens 必填且为正数，缺失会报
+				// "max_tokens must be positive"，因此与其他分支保持一致显式传值
+				max_tokens: 8000,
 				stream: false
 			};
 			headers = {
@@ -288,7 +291,17 @@ export async function sendToLLM(promptContext: string, content: string, promptVa
 				llmResponseContent = JSON.stringify(data);
 			}
 		} else {
-			llmResponseContent = data.choices?.[0]?.message?.content || JSON.stringify(data);
+			// OpenAI 格式优先；部分供应商（如 StepFun）返回 Anthropic 风格的 content blocks 数组，
+			// 取不到 choices 时从中提取 text 块，避免把整个响应（含 thinking 块）当作正文解析
+			const openAiContent = data.choices?.[0]?.message?.content;
+			if (openAiContent) {
+				llmResponseContent = openAiContent;
+			} else if (Array.isArray(data.content)) {
+				const textBlock = data.content.find((block: any) => block?.type === 'text');
+				llmResponseContent = textBlock?.text ?? JSON.stringify(data);
+			} else {
+				llmResponseContent = JSON.stringify(data);
+			}
 		}
 		debugLog('Interpreter', 'Processed LLM response:', llmResponseContent);
 

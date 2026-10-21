@@ -738,7 +738,11 @@ function validateTemplateField(field: HTMLInputElement | HTMLTextAreaElement, sh
 	const result = parse(content);
 
 	// Validate variable names and filter usage
-	const variableWarnings = validateVariables(result.ast);
+	// knap 校验器的前缀豁免列表尚未收录 prompt:，AI 提示词变量会被误报为未知变量；
+	// 该变量在运行时由 collectPromptVariables 正常处理，这里过滤掉这条误报
+	const variableWarnings = validateVariables(result.ast).filter(
+		(w: { message: string }) => !w.message.includes('"prompt:')
+	);
 	const filterWarnings = validateFilters(result.ast, clipperFilterMetadata);
 
 	// Combine errors and warnings into a single list

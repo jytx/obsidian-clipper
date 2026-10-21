@@ -24,3 +24,9 @@ assets/shared
 .cursorrules
 .env
 context/
+
+# 本地工具目录（codegraph 索引 / Mimosa 状态 / 构建日志）
+.codegraph/
+.mimosa/
+.video_agent/
+logs/
