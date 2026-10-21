@@ -29,7 +29,7 @@ You can help translate Web Clipper into your language. Submit your translation v
 
 ### Features and bug fixes
 
-See the [help wanted](https://github.com/obsidianmd/obsidian-clipper/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) tag for issues where contributions are welcome.
+See the [help wanted](https://github.com/jytx/obsidian-clipper/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) tag for issues where contributions are welcome.
 
 ## Roadmap
 
